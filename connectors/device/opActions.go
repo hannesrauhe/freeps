@@ -51,7 +51,7 @@ type ActionArgs struct {
 	DeviceName     string
 	DeviceCategory string
 	ActionName     string
-	Value          string `doc:"the value for actions that take one, e.g. the brightness percent"`
+	Value          *string `doc:"the value for actions that take one, e.g. the brightness percent"`
 }
 
 // ValueSuggestions suggests the readable labels of the selected action's parameter.

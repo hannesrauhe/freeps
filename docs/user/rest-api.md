@@ -70,8 +70,9 @@ capabilities use the same canonical name on every operator:
 Capabilities a device kind has on its own keep a descriptive name (`setWorkMode`, `setFanSpeed`,
 `drawText`, ...), always with a typed, readable parameter.
 
-Every action takes either no value at all, or exactly one, passed as the `value` argument. The
-`Param` of an action describes it: the readable name, the type, and the labels a caller may send.
+Every action takes either no value at all, or exactly one, passed as the optional `value`
+argument. The `Param` of an action describes it: the readable name, the type, and the labels a
+caller may send. Actions without a parameter are executed by just leaving `value` out.
 
 ```bash
 curl 'localhost:8080/device/getActionsPerCategory'   # which devices have actions (id + alias)

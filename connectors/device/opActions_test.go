@@ -7,6 +7,7 @@ import (
 	"github.com/hannesrauhe/freeps/base"
 	"github.com/hannesrauhe/freeps/connectors/device"
 	"github.com/hannesrauhe/freeps/freepsd/helper"
+	"github.com/hannesrauhe/freeps/utils"
 	"gotest.tools/v3/assert"
 )
 
@@ -22,8 +23,12 @@ func echoAction(name string, fixed map[string]string, param *device.ActionParam)
 }
 
 func execute(op *device.OpDevice, ctx *base.Context, actionName string, value string) *base.OperatorIO {
+	var valuePtr *string
+	if value != "" {
+		valuePtr = utils.StringPtr(value)
+	}
 	return op.ExecuteAction(ctx, base.MakeEmptyOutput(), device.ActionArgs{
-		DeviceCategory: "act", DeviceName: "dev", ActionName: actionName, Value: value,
+		DeviceCategory: "act", DeviceName: "dev", ActionName: actionName, Value: valuePtr,
 	})
 }
 

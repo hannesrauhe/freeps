@@ -93,7 +93,7 @@ func categoryOfSensorID(sensorID string) string {
 }
 
 // executeAction runs an action after translating its readable value to the raw operator arguments.
-func (op *OpDevice) executeAction(ctx *base.Context, input *base.OperatorIO, action *Action, value string) *base.OperatorIO {
+func (op *OpDevice) executeAction(ctx *base.Context, input *base.OperatorIO, action *Action, value *string) *base.OperatorIO {
 	args, err := action.buildArgs(value)
 	if err != nil {
 		return base.MakeOutputError(400, "%v", err)

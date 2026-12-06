@@ -87,7 +87,7 @@ func (a *Action) argumentDescriptions() []base.ArgumentDescription {
 }
 
 // buildArgs translates the caller value into the raw operator arguments; Fixed args are never overwritten.
-func (a *Action) buildArgs(value string) (base.FunctionArguments, error) {
+func (a *Action) buildArgs(value *string) (base.FunctionArguments, error) {
 	args := base.MakeEmptyFunctionArguments()
 	for k, v := range a.Fixed {
 		args.Set(k, []string{v})
@@ -95,10 +95,10 @@ func (a *Action) buildArgs(value string) (base.FunctionArguments, error) {
 	if a.Param == nil {
 		return args, nil
 	}
-	if value == "" {
+	if value == nil || *value == "" {
 		return nil, fmt.Errorf("action \"%s\" needs a %s", a.Name, a.Param.Name)
 	}
-	raw, err := a.Param.toRaw(value)
+	raw, err := a.Param.toRaw(*value)
 	if err != nil {
 		return nil, fmt.Errorf("value for action \"%s\" is invalid: %v", a.Name, err)
 	}

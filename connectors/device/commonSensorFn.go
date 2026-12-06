@@ -186,6 +186,7 @@ func (o *OpDevice) getSensorPropertyByID(sensorID string, sensorProperty string)
 	ns := o.getSensorNamespace()
 	return ns.GetValue(sensorID + "." + sensorProperty).GetData()
 }
+
 func (o *OpDevice) getSensorProperty(sensorCategory string, sensorName string, sensorProperty string) *base.OperatorIO {
 	sensorID, err := o.getSensorID(sensorCategory, sensorName)
 	if err != nil {
