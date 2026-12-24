@@ -161,8 +161,9 @@ func (o *OpFritz) deviceToSensor(ctx *base.Context, avmdevice freepslib.AvmDevic
 			properties["state"] = avmdevice.SimpleOnOff.State
 		}
 		if avmdevice.LevelControl != nil {
-			// named like the setBrightness action, which takes the same percentage
+			// brightness and level are the same percentage; level matches the setLevel action
 			properties["brightness"] = avmdevice.LevelControl.LevelPercentage
+			properties["level"] = avmdevice.LevelControl.LevelPercentage
 		}
 		if avmdevice.ColorControl != nil {
 			properties["hue"] = avmdevice.ColorControl.Hue

@@ -61,7 +61,7 @@ capabilities use the same canonical name on every operator:
 | Action | Parameters |
 |---|---|
 | `turnOn`, `turnOff`, `toggle` | none |
-| `setBrightness` | `brightness`: int, percent 0-100 |
+| `setLevel` | `brightness`: int, percent 0-100 |
 | `setColor` | `color`: hex string, e.g. `#ff0000` |
 | `setColorTemperature` | `temperature`: int, Kelvin |
 | `setTargetTemperature` | `temperature`: float, °C, plus `off`/`comfort`/`eco` labels where the device has them |
@@ -85,8 +85,9 @@ curl -X POST 'localhost:8080/device/executeAction?deviceCategory=fritz_dev&devic
 ```
 
 Values stay readable even when the operator function takes raw ones: the heating action
-`setTargetTemperature` takes °C instead of a half-degree code, and `setBrightness` percent even
-where the device counts 0-255.
+`setTargetTemperature` takes °C instead of a half-degree code, and `setLevel` percent even
+where the device counts 0-255. `setLevel` is the name for any percentage level, so it covers lamp
+brightness and blind position alike.
 
 ## Arguments
 

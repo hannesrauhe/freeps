@@ -92,7 +92,7 @@ func TestActionsForLight(t *testing.T) {
 	// the raw hue/saturation color command has no canonical equivalent and stays hidden
 	assert.Assert(t, findAction(actions, "setColor") == nil)
 
-	brightness := findAction(actions, "setBrightness")
+	brightness := findAction(actions, "setLevel")
 	assert.Assert(t, brightness != nil)
 	assert.Equal(t, brightness.Function, "setlevelpercentage")
 	assert.Equal(t, brightness.Param.Name, "brightness")

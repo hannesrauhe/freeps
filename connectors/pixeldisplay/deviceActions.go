@@ -23,6 +23,14 @@ func (op *OpPixelDisplay) deviceName() string {
 	return name
 }
 
+// displayName is the friendly name of this instance: the configured name, or the derived device name.
+func (op *OpPixelDisplay) displayName() string {
+	if op.config.Name != "" {
+		return op.config.Name
+	}
+	return op.deviceName()
+}
+
 // actionsForDisplay exposes the display's own operator functions as readable actions. Pure, so it needs no device.
 func actionsForDisplay(operatorName string) []*device.Action {
 	return []*device.Action{
@@ -30,7 +38,7 @@ func actionsForDisplay(operatorName string) []*device.Action {
 		{Name: device.ActionTurnOff, Operator: operatorName, Function: "TurnOff"},
 		{Name: device.ActionSetColor, Operator: operatorName, Function: "SetColor",
 			Param: &device.ActionParam{Name: "color", Type: "string", Doc: "hex color, e.g. #ff0000"}},
-		{Name: "setBrightness", Operator: operatorName, Function: "SetBrightness",
+		{Name: device.ActionSetLevel, Operator: operatorName, Function: "SetBrightness",
 			Param: &device.ActionParam{Name: "brightness", Type: "int", Scale: 2.55, Doc: "brightness in percent"}},
 		{Name: "drawText", Operator: operatorName, Function: "DrawText",
 			Param: &device.ActionParam{Name: "text", Type: "string"}},
@@ -56,7 +64,7 @@ func (op *OpPixelDisplay) registerDevice(ctx *base.Context) {
 		return
 	}
 	if err := opSensor.SetSensorPropertiesInternalNoTrigger(ctx, deviceCategory, op.deviceName(),
-		map[string]interface{}{"name": op.deviceName()}); err != nil {
+		map[string]interface{}{"name": op.displayName()}); err != nil {
 		ctx.GetLogger().Errorf("Failed to register pixeldisplay device: %v", err)
 	}
 	if err := opSensor.SetDeviceActionsInternal(deviceCategory, op.deviceName(), actionsForDisplay(op.name)); err != nil {

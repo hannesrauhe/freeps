@@ -14,7 +14,7 @@ import (
 var canonicalForCapability = map[string][]string{
 	"switch":      {device.ActionTurnOn, device.ActionTurnOff, device.ActionToggle},
 	"simpleonoff": {device.ActionTurnOn, device.ActionTurnOff, device.ActionToggle},
-	"level":       {device.ActionSetBrightness},
+	"level":       {device.ActionSetLevel},
 	"color":       {device.ActionSetColorTemperature},
 	"hkr":         {device.ActionSetTargetTemperature},
 }
@@ -69,7 +69,7 @@ func canonicalAction(name string, capability string, operatorName string, dev fr
 		} else {
 			action.Function = "setswitchtoggle"
 		}
-	case device.ActionSetBrightness:
+	case device.ActionSetLevel:
 		action.Function = "setlevelpercentage"
 		action.Param = &device.ActionParam{Name: "brightness", Raw: "level", Type: "int", Doc: "brightness in percent"}
 	case device.ActionSetColorTemperature:
