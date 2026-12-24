@@ -155,7 +155,7 @@ func ParseColor(s string) (c color.RGBA, err error) {
 	return
 }
 
-// HueSaturation converts a color to the FritzBox scale: hue 0-359, saturation 0-360.
+// HueSaturation converts a color to the FritzBox scale: hue 0-359, saturation 0-255.
 func HueSaturation(c color.Color) (int, int) {
 	r, g, b, _ := c.RGBA()
 	rf, gf, bf := float64(r)/0xffff, float64(g)/0xffff, float64(b)/0xffff
@@ -179,7 +179,7 @@ func HueSaturation(c color.Color) (int, int) {
 	if max > 0 {
 		saturation = (max - min) / max
 	}
-	return int(math.Round(hue)), int(math.Round(saturation * 360))
+	return int(math.Round(hue)), int(math.Round(saturation * 255))
 }
 
 func ParseHexColor(s string) (c color.RGBA, err error) {
