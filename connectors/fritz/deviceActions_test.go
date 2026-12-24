@@ -87,10 +87,15 @@ func TestActionsForLight(t *testing.T) {
 	dev := freepslib.AvmDevice{AIN: "ain5", DeviceID: "2000",
 		ColorControl: &freepslib.AvmDeviceColorcontrol{}, LevelControl: &freepslib.AvmDeviceLevelcontrol{}}
 	actions := actionsForDevice("fritz", dev)
-	assert.Equal(t, len(actions), 2)
+	assert.Equal(t, len(actions), 3)
 
-	// the raw hue/saturation color command has no canonical equivalent and stays hidden
-	assert.Assert(t, findAction(actions, "setColor") == nil)
+	// the readable color action hides the raw hue/saturation pair
+	colorAction := findAction(actions, "setColor")
+	assert.Assert(t, colorAction != nil)
+	assert.Equal(t, colorAction.Function, "setcolor")
+	assert.Assert(t, colorAction.Param != nil)
+	assert.Equal(t, colorAction.Param.Name, "color")
+	assert.Equal(t, colorAction.Param.Values["red"], "#ff0000")
 
 	brightness := findAction(actions, "setLevel")
 	assert.Assert(t, brightness != nil)

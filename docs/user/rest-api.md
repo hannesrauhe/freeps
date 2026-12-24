@@ -62,7 +62,7 @@ capabilities use the same canonical name on every operator:
 |---|---|
 | `turnOn`, `turnOff`, `toggle` | none |
 | `setLevel` | `brightness`: int, percent 0-100 |
-| `setColor` | `color`: hex string, e.g. `#ff0000` |
+| `setColor` | `color`: color name (`red`, `green`, ...) or hex string, e.g. `#ff0000` |
 | `setColorTemperature` | `temperature`: int, Kelvin |
 | `setTargetTemperature` | `temperature`: float, °C, plus `off`/`comfort`/`eco` labels where the device has them |
 | `setTargetHumidity` | `humidity`: int, percent |

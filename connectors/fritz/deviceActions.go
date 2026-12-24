@@ -6,6 +6,7 @@ import (
 
 	"github.com/hannesrauhe/freeps/base"
 	"github.com/hannesrauhe/freeps/connectors/device"
+	"github.com/hannesrauhe/freeps/utils"
 	"github.com/hannesrauhe/freepslib"
 )
 
@@ -15,7 +16,7 @@ var canonicalForCapability = map[string][]string{
 	"switch":      {device.ActionTurnOn, device.ActionTurnOff, device.ActionToggle},
 	"simpleonoff": {device.ActionTurnOn, device.ActionTurnOff, device.ActionToggle},
 	"level":       {device.ActionSetLevel},
-	"color":       {device.ActionSetColorTemperature},
+	"color":       {device.ActionSetColor, device.ActionSetColorTemperature},
 	"hkr":         {device.ActionSetTargetTemperature},
 }
 
@@ -72,6 +73,9 @@ func canonicalAction(name string, capability string, operatorName string, dev fr
 	case device.ActionSetLevel:
 		action.Function = "setlevelpercentage"
 		action.Param = &device.ActionParam{Name: "brightness", Raw: "level", Type: "int", Doc: "brightness in percent"}
+	case device.ActionSetColor:
+		action.Function = "setcolor"
+		action.Param = &device.ActionParam{Name: "color", Type: "string", Values: utils.NamedColors, Doc: "color name or hex, e.g. #ff0000"}
 	case device.ActionSetColorTemperature:
 		action.Function = "setcolortemperature"
 		action.Param = &device.ActionParam{Name: "temperature", Type: "int", Doc: "color temperature in Kelvin"}

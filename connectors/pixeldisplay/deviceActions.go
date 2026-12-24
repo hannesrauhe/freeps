@@ -5,6 +5,7 @@ import (
 
 	"github.com/hannesrauhe/freeps/base"
 	"github.com/hannesrauhe/freeps/connectors/device"
+	"github.com/hannesrauhe/freeps/utils"
 )
 
 // deviceCategory is the sensor category shared by all pixeldisplay instances.
@@ -37,7 +38,7 @@ func actionsForDisplay(operatorName string) []*device.Action {
 		{Name: device.ActionTurnOn, Operator: operatorName, Function: "TurnOn"},
 		{Name: device.ActionTurnOff, Operator: operatorName, Function: "TurnOff"},
 		{Name: device.ActionSetColor, Operator: operatorName, Function: "SetColor",
-			Param: &device.ActionParam{Name: "color", Type: "string", Doc: "hex color, e.g. #ff0000"}},
+			Param: &device.ActionParam{Name: "color", Type: "string", Values: utils.NamedColors, Doc: "color name or hex, e.g. #ff0000"}},
 		{Name: device.ActionSetLevel, Operator: operatorName, Function: "SetBrightness",
 			Param: &device.ActionParam{Name: "brightness", Type: "int", Scale: 2.55, Doc: "brightness in percent"}},
 		{Name: "drawText", Operator: operatorName, Function: "DrawText",

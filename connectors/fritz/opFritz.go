@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -204,6 +205,16 @@ func (o *OpFritz) ExecuteDynamic(ctx *base.Context, fn string, args base.Functio
 	}
 
 	vars := args.GetOriginalCaseMapOnlyFirst()
+
+	if fn == "setcolor" && args.Get("color") != "" {
+		// a readable color is easier to use than the raw hue and saturation pair
+		c, err := utils.ParseColor(args.Get("color"))
+		if err != nil {
+			return base.MakeOutputError(400, "invalid color: %v", err)
+		}
+		hue, saturation := utils.HueSaturation(c)
+		vars = map[string]string{"device": dev, "hue": strconv.Itoa(hue), "saturation": strconv.Itoa(saturation), "duration": "0"}
+	}
 
 	if fn[0:3] == "set" {
 		err := o.fl.HomeAutoSwitch(fn, dev, vars)
