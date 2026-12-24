@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"image/color"
+	"math"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -127,6 +128,12 @@ func ClearString(str string) string {
 	return nonAlphanumericRegex.ReplaceAllString(str, "")
 }
 
+// NamedColors are the colors a user may pick by name, mapped to their hex value.
+var NamedColors = map[string]string{
+	"red": "#ff0000", "orange": "#ffa500", "yellow": "#ffff00", "green": "#00ff00",
+	"blue": "#0000ff", "violet": "#ee82ee", "pink": "#ffc0cb", "white": "#ffffff",
+}
+
 func ParseColor(s string) (c color.RGBA, err error) {
 	c.A = 0xff
 	if len(s) == 0 {
@@ -136,6 +143,9 @@ func ParseColor(s string) (c color.RGBA, err error) {
 	if s[0] == '#' {
 		return ParseHexColor(s)
 	}
+	if hex, ok := NamedColors[strings.ToLower(s)]; ok {
+		return ParseHexColor(hex)
+	}
 	switch s {
 	case "transparent":
 		c.A = 0x0
@@ -143,6 +153,33 @@ func ParseColor(s string) (c color.RGBA, err error) {
 		err = fmt.Errorf("Unknown color: %v", s)
 	}
 	return
+}
+
+// HueSaturation converts a color to the FritzBox scale: hue 0-359, saturation 0-360.
+func HueSaturation(c color.Color) (int, int) {
+	r, g, b, _ := c.RGBA()
+	rf, gf, bf := float64(r)/0xffff, float64(g)/0xffff, float64(b)/0xffff
+	max, min := math.Max(rf, math.Max(gf, bf)), math.Min(rf, math.Min(gf, bf))
+	hue := 0.0
+	if max > min { // grey has no hue
+		switch max {
+		case rf:
+			hue = (gf - bf) / (max - min)
+		case gf:
+			hue = (bf-rf)/(max-min) + 2
+		default:
+			hue = (rf-gf)/(max-min) + 4
+		}
+		hue *= 60
+		if hue < 0 {
+			hue += 360
+		}
+	}
+	saturation := 0.0
+	if max > 0 {
+		saturation = (max - min) / max
+	}
+	return int(math.Round(hue)), int(math.Round(saturation * 360))
 }
 
 func ParseHexColor(s string) (c color.RGBA, err error) {
