@@ -6,7 +6,7 @@ const (
 	ActionTurnOn               = "turnOn"
 	ActionTurnOff              = "turnOff"
 	ActionToggle               = "toggle"
-	ActionSetBrightness        = "setBrightness"
+	ActionSetLevel             = "setLevel"
 	ActionSetColor             = "setColor"             // expected Parameters: color: hex string, e.g. #ff0000
 	ActionSetColorTemperature  = "setColorTemperature"  // expected Parameters: temperature: int, Kelvin
 	ActionSetTargetTemperature = "setTargetTemperature" // expected Parameters: temperature: float, °C

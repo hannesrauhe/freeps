@@ -32,11 +32,23 @@ func TestRegisterDevice(t *testing.T) {
 	actions := map[string]device.ActionInfo{}
 	assert.NilError(t, res.ParseJSON(&actions))
 	assert.Equal(t, len(actions), 5)
-	_, hasBrightness := actions["setBrightness"]
+	_, hasBrightness := actions["setLevel"]
 	assert.Assert(t, hasBrightness)
 
 	alias := opSensor.GetSensorAlias(ctx, base.MakeEmptyOutput(), device.SensorArgs{SensorCategory: "pixeldisplay", SensorName: "Default"})
 	assert.Equal(t, alias.GetString(), "Default")
+}
+
+// a configured name becomes the alias, while the device id stays the derived one
+func TestRegisterDeviceConfiguredName(t *testing.T) {
+	ctx, _, _ := helper.SetupEngineWithCommonOperators(t, nil)
+	opSensor := device.GetGlobalSensors()
+
+	op := &OpPixelDisplay{name: "pixeldisplay", config: OpConfig{Name: "Wohnzimmer Matrix"}}
+	op.StartListening(ctx)
+
+	alias := opSensor.GetSensorAlias(ctx, base.MakeEmptyOutput(), device.SensorArgs{SensorCategory: "pixeldisplay", SensorName: "Default"})
+	assert.Equal(t, alias.GetString(), "Wohnzimmer Matrix")
 }
 
 // fakeDisplay records nothing, it only returns what the operator functions mirror into the sensor.
@@ -86,8 +98,9 @@ func TestSensorUpdatedByCommands(t *testing.T) {
 	assert.Equal(t, prop("isOn"), "false")
 
 	op.SetBrightness(ctx, base.MakeEmptyOutput(), BrightnessArgs{Brightness: 42})
-	// the device counts 0-255, the property is a percentage like the setBrightness action
+	// the device counts 0-255, the properties are a percentage like the setLevel action
 	assert.Equal(t, prop("brightness"), "16")
+	assert.Equal(t, prop("level"), "16")
 
 	op.SetColor(ctx, base.MakeEmptyOutput(), ColorArgs{Color: "#00ff00"})
 	assert.Equal(t, prop("color"), "#00ff00")

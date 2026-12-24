@@ -43,7 +43,7 @@ func TestBuildArgsFixedWins(t *testing.T) {
 
 // an int parameter must never receive decimals from a scale factor
 func TestBuildArgsIntScaleRounds(t *testing.T) {
-	action := &Action{Name: "setBrightness", Operator: "pixeldisplay", Function: "SetBrightness",
+	action := &Action{Name: "setLevel", Operator: "pixeldisplay", Function: "SetBrightness",
 		Param: &ActionParam{Name: "brightness", Type: "int", Scale: 2.55}}
 
 	built, err := action.buildArgs(sp("40"))
@@ -56,17 +56,17 @@ func TestBuildArgsIntScaleRounds(t *testing.T) {
 }
 
 func TestBuildArgsRejectsBadArgs(t *testing.T) {
-	action := &Action{Name: "setBrightness", Operator: "fritz", Function: "setlevelpercentage",
+	action := &Action{Name: "setLevel", Operator: "fritz", Function: "setlevelpercentage",
 		Param: &ActionParam{Name: "brightness", Type: "int", Scale: 2.55}}
 
 	_, err := action.buildArgs(sp("not a number"))
-	assert.ErrorContains(t, err, "value for action \"setBrightness\" is invalid")
+	assert.ErrorContains(t, err, "value for action \"setLevel\" is invalid")
 
 	_, err = action.buildArgs(nil)
-	assert.ErrorContains(t, err, "action \"setBrightness\" needs a brightness")
+	assert.ErrorContains(t, err, "action \"setLevel\" needs a brightness")
 
 	_, err = action.buildArgs(sp(""))
-	assert.ErrorContains(t, err, "action \"setBrightness\" needs a brightness")
+	assert.ErrorContains(t, err, "action \"setLevel\" needs a brightness")
 
 	// an action without a parameter ignores the value
 	noParam := &Action{Name: "turnOn", Operator: "fritz", Function: "setswitchon"}
