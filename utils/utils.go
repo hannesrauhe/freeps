@@ -128,6 +128,14 @@ func ClearString(str string) string {
 	return nonAlphanumericRegex.ReplaceAllString(str, "")
 }
 
+// Abs returns the absolute value of an int; the stdlib only has math.Abs for float64.
+func Abs(a int) int {
+	if a < 0 {
+		return -a
+	}
+	return a
+}
+
 // NamedColors are the colors a user may pick by name, mapped to their hex value.
 var NamedColors = map[string]string{
 	"red": "#ff0000", "orange": "#ffa500", "yellow": "#ffff00", "green": "#00ff00",
@@ -155,7 +163,8 @@ func ParseColor(s string) (c color.RGBA, err error) {
 	return
 }
 
-// HueSaturation converts a color to the FritzBox scale: hue 0-359, saturation 0-255.
+// HueSaturation converts a color to ideal HSV: hue 0-359, saturation 0-255. Devices with a limited
+// color gamut need a snap to their supported values, see the fritz connector.
 func HueSaturation(c color.Color) (int, int) {
 	r, g, b, _ := c.RGBA()
 	rf, gf, bf := float64(r)/0xffff, float64(g)/0xffff, float64(b)/0xffff

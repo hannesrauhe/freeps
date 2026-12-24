@@ -213,7 +213,14 @@ func (o *OpFritz) ExecuteDynamic(ctx *base.Context, fn string, args base.Functio
 			return base.MakeOutputError(400, "invalid color: %v", err)
 		}
 		hue, saturation := utils.HueSaturation(c)
-		vars = map[string]string{"device": dev, "hue": strconv.Itoa(hue), "saturation": strconv.Itoa(saturation), "duration": "0"}
+		if saturation < 8 {
+			// white is reached through color temperature, the color wheel has no white
+			fn = "setcolortemperature"
+			vars = map[string]string{"device": dev, "temperature": "4250", "duration": "0"}
+		} else {
+			h, s := o.snapColor(dev, hue, saturation)
+			vars = map[string]string{"device": dev, "hue": strconv.Itoa(h), "saturation": strconv.Itoa(s), "duration": "0"}
+		}
 	}
 
 	if fn[0:3] == "set" {
@@ -310,6 +317,29 @@ func (o *OpFritz) GetDynamicArgSuggestions(fn string, arg string, otherArgs base
 		return map[string]string{"red": "180"}
 	}
 	return map[string]string{}
+}
+
+// snapColor maps an ideal hue/saturation to the nearest pair the device can display, as the box
+// answers other values with 200 but the lamp silently ignores them.
+func (o *OpFritz) snapColor(ain string, hue, saturation int) (int, int) {
+	defaults, err := o.fl.GetColorDefaults(ain)
+	if err != nil || defaults == nil {
+		return hue, saturation
+	}
+	bestHue, bestSat, bestScore := hue, saturation, -1
+	for _, hs := range defaults.HS {
+		for _, c := range hs.Colors {
+			dh := utils.Abs(hue - c.Hue)
+			if dh > 180 {
+				dh = 360 - dh // hue is a circle
+			}
+			score := dh*1000 + utils.Abs(saturation-c.Sat) // nearest hue wins, then nearest saturation
+			if bestScore < 0 || score < bestScore {
+				bestScore, bestHue, bestSat = score, c.Hue, c.Sat
+			}
+		}
+	}
+	return bestHue, bestSat
 }
 
 // getTemplates returns a map of all templates IDs
